@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статус сервисов SC Tools</title>
+<meta name="description" content="Работают ли сайт и аукцион SC Tools прямо сейчас, история сбоев за 90 дней.">
+<link rel="icon" href="https://sctools.tech/icons/apple-touch-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Teko:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050505;
+  --card: rgba(15, 15, 15, .3);
+  --line: rgba(89, 89, 92, .3);
+  --tile: #1a1a1a;
+  --text: #fff;
+  --muted: #acacad;
+  --dim: #6b6b6e;
+  --ok: #17c964;
+  --warn: #f5a524;
+  --bad: #f31260;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--bg); color: var(--text); font: 16px/1.5 Montserrat, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+header { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 14px; }
+.logo b { font: 500 30px/1 Teko, sans-serif; margin-bottom: -4px; }
+.logo span { color: var(--muted); font-size: 14px; padding-left: 14px; border-left: 1px solid var(--line); }
+.back { font-size: 14px; color: var(--muted); padding: 8px 14px; border-radius: 12px; transition: color .15s, background-color .15s; }
+.back:hover { color: var(--text); background: var(--tile); }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; }
+
+.hero { margin: 40px 0 32px; padding: 28px; display: flex; align-items: center; gap: 20px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(420px 200px at 0% 50%, color-mix(in srgb, var(--c) 16%, transparent), transparent 70%); }
+.badge { width: 56px; height: 56px; border-radius: 16px; flex: none; display: grid; place-items: center; position: relative;
+  background: color-mix(in srgb, var(--c) 15%, transparent); color: var(--c); }
+.badge svg { width: 26px; height: 26px; }
+.hero .txt { flex: 1; min-width: 0; position: relative; }
+h1 { font-size: clamp(22px, 3.6vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.hero .txt p { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.hero .total { text-align: right; position: relative; }
+.hero .total b { display: block; font-size: 30px; font-weight: 700; line-height: 1.2; }
+.hero .total span { font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) { .hero { flex-wrap: wrap; } .hero .total { text-align: left; width: 100%; padding-left: 76px; } }
+
+h2 { font-size: 14px; font-weight: 500; color: var(--muted); margin: 0 0 12px 4px; }
+section { margin-bottom: 40px; }
+
+.row { padding: 28px; }
+.row + .row { border-top: 1px solid var(--line); }
+.head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; position: relative; }
+.dot.live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--c); animation: ping 2s cubic-bezier(0, 0, .2, 1) infinite; }
+@keyframes ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dot.live::after { animation: none; } }
+.head b { font-weight: 600; }
+.head a { font-size: 13px; color: var(--muted); }
+.head a:hover { color: var(--text); }
+.head .sp { flex: 1; }
+.head .st { font-size: 13px; color: var(--c); }
+.stats { display: flex; gap: 24px; font-size: 13px; color: var(--muted); margin-top: 12px; }
+.stats b { color: var(--text); font-weight: 600; margin-right: 4px; }
+.stats .sp { flex: 1; }
+.stats span { white-space: nowrap; }
+@media (max-width: 600px) { .head a, .stats .sp, .stats span:last-child { display: none; } .stats { gap: 16px; } .row { padding: 24px; } .hero { padding: 24px; } .timeline { padding: 4px 24px; } .empty { padding: 24px; } }
+
+.bars { display: flex; gap: 3px; height: 36px; }
+.bars i { flex: 1; border-radius: 3px; background: var(--tile); transition: opacity .15s, transform .15s; }
+.bars i.ok { background: color-mix(in srgb, var(--ok) 80%, transparent); }
+.bars i.warn { background: var(--warn); }
+.bars i.bad { background: var(--bad); }
+.bars:hover i { opacity: .45; }
+.bars i:hover { opacity: 1; transform: scaleY(1.12); }
+@media (max-width: 600px) { .bars { gap: 2px; } .bars i:nth-child(-n+45) { display: none; } }
+
+.timeline { padding: 8px 28px; }
+.ev { display: flex; gap: 16px; padding: 20px 0; position: relative; }
+.ev + .ev { border-top: 1px solid var(--line); }
+.ev .dot { margin-top: 8px; }
+.ev .what { flex: 1; min-width: 0; }
+.ev .what b { font-weight: 500; }
+.ev .what p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.ev time { font-size: 13px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+.empty { padding: 24px 28px; color: var(--muted); font-size: 14px; }
+
+footer { padding: 0 4px 48px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--dim); }
+footer a:hover { color: var(--text); }
+
+.tip { position: fixed; z-index: 10; pointer-events: none; background: #141414; border: 1px solid var(--line);
+  font-size: 12px; padding: 6px 10px; border-radius: 10px; white-space: nowrap; opacity: 0; transform: translate(-50%, -100%) translateY(-8px); transition: opacity .12s; }
+.tip.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="https://sctools.tech"><b>SC Tools</b><span>Статус</span></a>
+    <a class="back" href="https://sctools.tech">На сайт →</a>
+  </header>
+
+  <div class="panel hero" id="hero" style="--c:var(--dim)">
+    <div class="badge" id="badge"></div>
+    <div class="txt"><h1 id="headline">Загружаем данные</h1><p id="checked">&nbsp;</p></div>
+    <div class="total" id="total"></div>
+  </div>
+
+  <section>
+    <h2>Доступность за 90 дней</h2>
+    <div class="panel" id="sites"></div>
+  </section>
+
+  <section>
+    <h2>Сбои</h2>
+    <div class="panel" id="incidents"></div>
+  </section>
+
+  <footer>
+    <span>Проверяем раз в 5 минут</span>
+    <a href="https://sctools.tech">sctools.tech</a>
+  </footer>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="data.js"></script>
+<script>
+const COLORS = { ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)' };
+const LEVEL = { up: 'ok', degraded: 'warn', down: 'bad' };
+const ICONS = {
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
+  bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+};
+
+function siteRow(s) {
+  const c = COLORS[LEVEL[s.status] || 'warn'];
+  return `<div class="row" style="--c:${c}">
+    <div class="head">
+      <span class="dot${s.status === 'up' ? '' : ' live'}"></span>
+      <b>${esc(s.name)}</b>
+      <a href="${esc(s.url)}">${esc(s.host)}</a>
+      <span class="sp"></span>
+      <span class="st">${STATUS_TEXT[s.status] || s.status}</span>
+    </div>
+    <div class="bars" role="img" aria-label="Доступность за 90 дней">${s.days.map(d => `<i class="${d.level}" data-tip="${esc(dayTip(d))}"></i>`).join('')}</div>
+    <div class="stats">
+      <span><b>${fmtPct(s.uptimeMonth)}</b>за 30 дней</span>
+      <span><b>${s.timeMonth ? s.timeMonth + " мс" : "—"}</b>время ответа</span>
+      <span class="sp"></span>
+      <span>Сегодня</span>
+    </div>
+  </div>`;
+}
+
+function incidentRow(i) {
+  const c = i.degraded ? COLORS.warn : COLORS.bad;
+  const verb = i.closed ? (i.degraded ? 'работал медленно' : 'не отвечал') : (i.degraded ? 'работает медленно' : 'не отвечает');
+  const min = Math.max(1, Math.round(((i.closed || Date.now()) - i.opened) / 60000));
+  return `<a class="ev" href="${esc(i.url)}" style="--c:${c}">
+    <span class="dot${i.closed ? '' : ' live'}"></span>
+    <div class="what"><b>${esc(i.name)} ${verb}</b><p>${i.closed ? fmtDuration(min) : 'Продолжается ' + fmtDuration(min)}</p></div>
+    <time>${fmtDateTime(i.opened)}</time>
+  </a>`;
+}
+
+function render(data) {
+  const h = headline(data.sites);
+  const hero = document.getElementById('hero');
+  hero.style.setProperty('--c', COLORS[h.level]);
+  document.getElementById('badge').innerHTML = ICONS[h.level];
+  document.getElementById('headline').textContent = h.text;
+  document.getElementById('checked').textContent = data.lastCheck ? 'Проверено ' + fmtAgo(data.lastCheck) : 'Проверок пока не было';
+  const avg = data.sites.reduce((a, s) => a + (parseFloat(s.uptimeMonth) || 0), 0) / (data.sites.length || 1);
+  document.getElementById('total').innerHTML = `<b>${fmtPct(avg)}</b><span>доступность за 30 дней</span>`;
+  document.getElementById('sites').innerHTML = data.sites.map(siteRow).join('');
+  const recent = data.incidents.filter(i => Date.now() - i.opened < DAYS * 864e5);
+  document.getElementById('incidents').innerHTML = recent.length
+    ? `<div class="timeline">${recent.map(incidentRow).join('')}</div>`
+    : `<div class="empty">За 90 дней сбоев не было</div>`;
+}
+
+const tip = document.getElementById('tip');
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('[data-tip]');
+  if (!t) { tip.classList.remove('on'); return; }
+  const r = t.getBoundingClientRect();
+  tip.textContent = t.dataset.tip;
+  tip.style.left = Math.min(Math.max(r.left + r.width / 2, 90), innerWidth - 90) + 'px';
+  tip.style.top = r.top + 'px';
+  tip.classList.add('on');
+});
+
+loadAll().then(render).catch(() => {
+  document.getElementById('headline').textContent = 'Не удалось загрузить данные';
+  document.getElementById('checked').textContent = 'Обновите страницу через минуту';
+});
+</script>
+</body>
+</html>
