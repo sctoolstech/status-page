@@ -112,7 +112,10 @@ async function loadAll() {
     days: buildDays(s.dailyMinutesDown || {}, perSite[i].start),
     checks: perSite[i].checks,
   }));
-  const last = sites.flatMap(s => s.checks.map(c => c.at)).sort((a, b) => b - a)[0] || null;
+  // Upptime коммитит только при смене состояния, поэтому время проверки берём из последнего запуска
+  const lastRun = await getJSON(`${API}/actions/workflows/uptime.yml/runs?status=success&per_page=1`)
+    .then(r => r.workflow_runs[0] && new Date(r.workflow_runs[0].updated_at)).catch(() => null);
+  const last = lastRun || sites.flatMap(s => s.checks.map(c => c.at)).sort((a, b) => b - a)[0] || null;
   return { sites, incidents, lastCheck: last };
 }
 
